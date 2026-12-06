@@ -1,0 +1,29 @@
+# Screenshots
+
+- `01-login.png` — Sign-in page
+- `02-login-error.png` — Wrong password → 401 shown as a form error
+- `03-register-validation.png` — Zod field errors from the API, shown next to each field
+- `04-issues-list.png` — Issue list: stats strip, filters, TanStack Table, server pagination
+- `05-issues-filtered.png` — Status + priority filters live in the URL
+- `06-issues-page-2.png` — Page 2 of the server-paginated list (10 per page)
+- `07-issues-no-match.png` — Empty state for filters with no results
+- `08-status-menu.png` — Quick status change from the list
+- `09-status-changed-undo.png` — Optimistic update applied (In progress → Closed) with Undo
+- `10-optimistic-pending.png` — Optimistic value shown while the request is in flight
+- `11-optimistic-rollback.png` — Request failed → value and counts rolled back, error toast
+- `12-row-actions.png` — Row actions menu (open, edit, delete)
+- `13-state-loading.png` — Loading state (skeleton rows)
+- `14-state-error.png` — Error state with retry
+- `15-state-empty.png` — Empty state for a new account
+- `16-issue-detail.png` — Issue detail with properties and comments
+- `17-delete-confirm.png` — Delete confirmation
+- `18-issue-edit.png` — Edit form (sends only the changed fields)
+- `19-new-issue-validation.png` — New issue: server validation errors next to the field
+- `20-issue-not-found.png` — 404 page for a missing (or someone else's) issue
+- `21-dark-issues-list.png` — Dark theme: issue list
+- `22-dark-issue-detail.png` — Dark theme: issue detail
+- `23-dark-login.png` — Dark theme: sign-in page
+- `24-mobile-issues-list.png` — Mobile: issue list
+- `25-mobile-menu.png` — Mobile: navigation drawer
+- `26-mobile-issue-detail.png` — Mobile: issue detail
+- `27-api-tests.png` — API tests (exit code 0)

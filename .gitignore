@@ -1,0 +1,29 @@
+# dependencies
+node_modules/
+
+# builds
+dist/
+*.tsbuildinfo
+coverage/
+
+# secrets — only the .example files are committed
+.env
+.env.*
+!.env.example
+
+# local data
+server/.mongo-data/
+
+# submission artifacts
+screenshots.zip
+
+# editors / OS
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.DS_Store
+Thumbs.db
+*.log
+
+# Local tooling
+.claude/

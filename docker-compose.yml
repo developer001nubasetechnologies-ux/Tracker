@@ -1,0 +1,13 @@
+# Local MongoDB for development and tests:  docker compose up -d
+services:
+  mongo:
+    image: mongo:8
+    container_name: triage-mongo
+    ports:
+      - '27017:27017'
+    volumes:
+      - triage-mongo-data:/data/db
+    restart: unless-stopped
+
+volumes:
+  triage-mongo-data:
