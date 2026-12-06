@@ -213,13 +213,15 @@ describe('stats', () => {
     const alice = await signedInAgent();
     const bob = await signedInAgent();
     await createIssue(alice.agent, { status: 'open', priority: 'high' });
+    await createIssue(alice.agent, { status: 'in_progress', priority: 'high' });
     await createIssue(alice.agent, { status: 'closed' });
     await createIssue(bob.agent, { status: 'open' });
 
     const res = await alice.agent.get('/api/issues/stats');
     expect(res.body).toEqual({
-      total: 2,
-      byStatus: { open: 1, in_progress: 0, closed: 1 },
+      total: 3,
+      byStatus: { open: 1, in_progress: 1, closed: 1 },
+      // Only status "open", matching the sidebar's ?status=open&priority=… links.
       openByPriority: { low: 0, medium: 0, high: 1 },
     });
   });

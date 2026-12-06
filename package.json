@@ -17,6 +17,7 @@
     "test": "npm test -w server",
     "typecheck": "npm run typecheck -w server && npm run typecheck -w client",
     "build": "npm run build -w server && npm run build -w client",
+    "build:vercel": "node tools/vercel-build.mjs",
     "start": "npm start -w server",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -28,6 +29,7 @@
   },
   "devDependencies": {
     "concurrently": "^10.1.0",
+    "esbuild": "^0.28.2",
     "playwright-core": "^1.65.2",
     "prettier": "^3.10.2"
   }

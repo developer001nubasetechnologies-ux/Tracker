@@ -4,3 +4,4 @@ coverage
 package-lock.json
 server/.mongo-data
 docs/screenshots
+.vercel

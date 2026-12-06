@@ -78,7 +78,7 @@ issuesRouter.get('/stats', async (req, res) => {
     {
       $facet: {
         byStatus: [{ $group: { _id: '$status', count: { $sum: 1 } } }],
-        byPriority: [{ $match: { status: { $ne: 'closed' } } }, { $group: { _id: '$priority', count: { $sum: 1 } } }],
+        byPriority: [{ $match: { status: 'open' } }, { $group: { _id: '$priority', count: { $sum: 1 } } }],
       },
     },
   ]);

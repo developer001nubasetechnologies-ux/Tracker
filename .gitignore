@@ -27,3 +27,6 @@ Thumbs.db
 
 # Local tooling
 .claude/
+
+# Vercel (CLI link + build output)
+.vercel/

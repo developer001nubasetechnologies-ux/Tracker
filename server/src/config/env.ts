@@ -21,7 +21,9 @@ const parsed = envSchema.safeParse(process.env);
 if (!parsed.success) {
   console.error('Invalid environment configuration:');
   console.error(z.prettifyError(parsed.error));
-  console.error('Copy server/.env.example to server/.env and fill it in.');
+  console.error(
+    "Locally: copy server/.env.example to server/.env. On a host: set them in the project's environment variables.",
+  );
   process.exit(1);
 }
 
