@@ -134,6 +134,8 @@ The app deploys to Vercel as **one project with two [services](https://vercel.co
 
    You don't need to set `NODE_ENV`: on Vercel the API runs in production mode by default (Secure cookie, trusted proxy).
 
+   Environment variables only reach deployments made after you save them, so **redeploy** after adding or changing one. If one is missing or invalid, the app's error screen names it (never its value) rather than failing with a bare 500.
+
 3. **Allow Vercel to reach Atlas:** Vercel Functions don't have fixed IP addresses. In Atlas, go to **Network Access** and add `0.0.0.0/0`; the database user's password still protects the cluster.
 4. **Seed once from your machine** (`npm run seed` with the same `MONGODB_URI`) if the database is empty, then deploy.
 
