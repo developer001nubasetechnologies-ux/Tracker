@@ -5,6 +5,9 @@
     "module": "NodeNext",
     "moduleResolution": "NodeNext",
     "types": ["node"],
+    // Explicit, so "node" still resolves when another config extends this one from
+    // elsewhere (Vercel's TypeScript 7 build extends it from a temp folder).
+    "typeRoots": ["./node_modules/@types", "../node_modules/@types"],
     "strict": true,
     "esModuleInterop": true,
     "isolatedModules": true,

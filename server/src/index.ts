@@ -1,5 +1,5 @@
 import { env } from './config/env.js';
-import { createApp } from './app.js';
+import { createApp } from './create-app.js';
 import { connectDb, disconnectDb, redact } from './db/connect.js';
 
 await connectDb(env.MONGODB_URI);

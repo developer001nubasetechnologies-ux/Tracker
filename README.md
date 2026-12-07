@@ -114,45 +114,48 @@ If that binary can't run on your machine (for example, Windows without the VC++ 
 
 ## Deploy to Vercel
 
-The app deploys to Vercel as **one project**: the React app is served as static files and the Express API runs as a Vercel Function. Both share one domain, so the `SameSite=Lax` session cookie stays first-party and no CORS is needed.
+The app deploys to Vercel as **one project with two [services](https://vercel.com/docs/services)** (a Beta feature), declared in [vercel.json](vercel.json):
 
-[vercel.json](vercel.json) runs `npm run build:vercel` ([tools/vercel-build.mjs](tools/vercel-build.mjs)). That script:
+| Service  | Root      | Framework | Public path                        | What it is                                                                                                   |
+| -------- | --------- | --------- | ---------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `server` | `server/` | Express   | `/api/*`                           | [server/src/app.ts](server/src/app.ts), which default-exports the Express app and runs as a Vercel Function. |
+| `client` | `client/` | Vite      | everything else (`/`, `/issues/…`) | The built SPA. Unknown paths fall back to `index.html` so client-side routes load.                           |
 
-- builds the client;
-- bundles [server/src/vercel.ts](server/src/vercel.ts) and everything it imports into one JavaScript file with esbuild;
-- writes Vercel's [Build Output API](https://vercel.com/docs/build-output-api) folder (`.vercel/output`), which routes `/api/*` to the function and every other path to the SPA.
+- Vercel builds each service separately.
+- The API receives the full path (`/api/issues` stays `/api/issues`), so the Express routes need no prefix changes.
+- Both services share one domain. The browser calls `/api/...` on the same origin, so the `SameSite=Lax` session cookie stays first-party and no CORS is needed.
+- Neither service calls the other server-side, so there are no service bindings.
 
-Vercel deploys that folder as it is and never compiles the server's TypeScript itself.
-
-1. **Import the repository** in Vercel and leave **Root Directory** as the repository root (`./`), not `server` or `client`. Framework, install and build commands come from `vercel.json`, so leave them on their defaults.
+1. **Import the repository** in Vercel and leave **Root Directory** as the repository root (`./`), not `server` or `client`. Builds are configured per service in `vercel.json`, so leave the project's framework, install and build commands on their defaults.
 2. **Add environment variables** (Production and Preview):
    - `MONGODB_URI`: your Atlas connection string, including the database name (`…mongodb.net/issue-tracker`);
    - `JWT_SECRET`: 32 or more random characters;
    - optionally `SESSION_DAYS` and `BCRYPT_ROUNDS`.
 
-   You don't need to set `NODE_ENV`: the function runs in production mode by default.
+   You don't need to set `NODE_ENV`: on Vercel the API runs in production mode by default (Secure cookie, trusted proxy).
 
 3. **Allow Vercel to reach Atlas:** Vercel Functions don't have fixed IP addresses. In Atlas, go to **Network Access** and add `0.0.0.0/0`; the database user's password still protects the cluster.
 4. **Seed once from your machine** (`npm run seed` with the same `MONGODB_URI`) if the database is empty, then deploy.
 
-To check the build locally, run `npm run build:vercel` and look in `.vercel/output/`.
+To run both services together locally the way Vercel routes them, use `vercel dev` (Vercel CLI 47.0.5 or later). `npm run dev` stays the everyday setup.
+
+`server/tsconfig.json` sets `typeRoots` explicitly. Vercel's Express build type-checks the API through a temporary tsconfig that extends this one from another folder. Without `typeRoots`, TypeScript can't find `@types/node` from there and fails with `TS2688`.
 
 ## Scripts
 
 Run them from the repository root.
 
-| Script                 | What it does                                                                                                                                      |
-| ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `npm run dev`          | API (tsx watch) and Vite dev server                                                                                                               |
-| `npm run seed`         | Seeds the demo accounts and syncs indexes                                                                                                         |
-| `npm test`             | API tests (Vitest + Supertest)                                                                                                                    |
-| `npm run typecheck`    | `tsc --noEmit` for server and client                                                                                                              |
-| `npm run build`        | Compiles the API to `server/dist` and builds the client to `client/dist`                                                                          |
-| `npm run build:vercel` | Builds `.vercel/output` (static app + bundled API function) for Vercel                                                                            |
-| `npm start`            | Runs the compiled API (and, with `NODE_ENV=production`, serves the client)                                                                        |
-| `npm run format`       | Prettier                                                                                                                                          |
-| `npm run screenshots`  | Captures every screen with Playwright into `docs/screenshots/` and `screenshots.zip`. Needs the dev servers running and Edge or Chrome installed. |
-| `npm run db:memory`    | A local MongoDB with nothing to install                                                                                                           |
+| Script                | What it does                                                                                                                                      |
+| --------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `npm run dev`         | API (tsx watch) and Vite dev server                                                                                                               |
+| `npm run seed`        | Seeds the demo accounts and syncs indexes                                                                                                         |
+| `npm test`            | API tests (Vitest + Supertest)                                                                                                                    |
+| `npm run typecheck`   | `tsc --noEmit` for server and client                                                                                                              |
+| `npm run build`       | Compiles the API to `server/dist` and builds the client to `client/dist`                                                                          |
+| `npm start`           | Runs the compiled API (and, with `NODE_ENV=production`, serves the client)                                                                        |
+| `npm run format`      | Prettier                                                                                                                                          |
+| `npm run screenshots` | Captures every screen with Playwright into `docs/screenshots/` and `screenshots.zip`. Needs the dev servers running and Edge or Chrome installed. |
+| `npm run db:memory`   | A local MongoDB with nothing to install                                                                                                           |
 
 ## API
 
@@ -188,8 +191,9 @@ All `/api/issues` routes return **401** without a valid session.
 │   │   ├── schemas/                Zod request schemas
 │   │   ├── routes/                 auth, issues (+ comments, stats)
 │   │   ├── scripts/                seed, in-memory mongod
+│   │   ├── create-app.ts           createApp(): middleware and routes, shared by both entries
 │   │   ├── index.ts                local/Node entry (connect + listen)
-│   │   └── vercel.ts               Vercel Function entry (default-exported handler)
+│   │   └── app.ts                  Vercel entry: default-exported app, connects on first request
 │   └── tests/                      Vitest + Supertest
 ├── client/                 React 19 + Vite SPA
 │   └── src/
@@ -201,8 +205,7 @@ All `/api/issues` routes return **401** without a valid session.
 │       ├── lib/                    fetch wrapper, types, formatting, hooks, stores
 │       └── styles/app.css          the design system (tokens, light/dark)
 ├── tools/screenshots.mjs   Playwright screen capture → docs/screenshots + zip
-├── tools/vercel-build.mjs  builds .vercel/output (static app + bundled API function)
-├── vercel.json             tells Vercel to use that build
+├── vercel.json             Vercel services: server (/api/*) and client (everything else)
 └── docker-compose.yml      optional local MongoDB
 ```
 
