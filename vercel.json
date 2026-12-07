@@ -11,7 +11,8 @@
     "server": {
       "root": "server",
       "framework": "express",
-      "entrypoint": "src/app.ts"
+      "entrypoint": "src/app.ts",
+      "buildCommand": "npm run typecheck"
     }
   },
   "rewrites": [

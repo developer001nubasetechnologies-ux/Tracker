@@ -141,7 +141,10 @@ The app deploys to Vercel as **one project with two [services](https://vercel.co
 
 To run both services together locally the way Vercel routes them, use `vercel dev` (Vercel CLI 47.0.5 or later). `npm run dev` stays the everyday setup.
 
-`server/tsconfig.json` sets `typeRoots` explicitly. Vercel's Express build type-checks the API through a temporary tsconfig that extends this one from another folder. Without `typeRoots`, TypeScript can't find `@types/node` from there and fails with `TS2688`.
+Two settings in the repo exist only for Vercel:
+
+- **The server service's `buildCommand` is `npm run typecheck`.** Without it, Vercel runs the server's `build` script (`tsc` to `server/dist`) and deploys `dist/` as the function. That folder has no `package.json` with `"type": "module"`, so Node loads `app.js` as CommonJS and crashes with "Cannot use import statement outside a module". With the type-check as the build step, the deploy fails on type errors, no `dist/` is written, and Vercel bundles `src/app.ts` itself as ESM (`.mjs`).
+- **`server/tsconfig.json` sets `typeRoots` explicitly.** Vercel's older Express build type-checks through a temporary tsconfig that extends this one from another folder. Without `typeRoots`, TypeScript can't find `@types/node` from there and fails with `TS2688`.
 
 ## Scripts
 
